@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/complexity/noBannedTypes: For decorators to work */
 import { MultiNodeToken, NodeToken } from "@illuma/core";
 import { ReflectInjectionError } from "../errors";
 import { INJECTED_PATH, INJECTION_CFG_PATH, PROPS_PATH } from "./metadata";

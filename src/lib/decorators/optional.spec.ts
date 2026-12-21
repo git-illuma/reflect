@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { Optional } from "./optional";
 
 describe("@Optional", () => {

@@ -5,7 +5,7 @@ import {
   NodeToken,
   nodeInject,
 } from "@illuma/core";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, spyOn } from "bun:test";
 import { ReflectInjectionError } from "../errors";
 import { Inject } from "./inject";
 import { ReflectInjectable } from "./injectable";
@@ -348,14 +348,16 @@ describe("@ReflectInjectable", () => {
   describe("edge cases", () => {
     it("should throw unknownCtorType when param type is undefined", () => {
       const originalGetMetadata = Reflect.getMetadata;
-      const spy = vi
-        .spyOn(Reflect, "getMetadata")
-        .mockImplementation((key, target, propertyKey) => {
+      const spy = spyOn(Reflect, "getMetadata").mockImplementation(
+        (key, target, propertyKey?: string | symbol) => {
           if (key === "design:paramtypes") {
             return [undefined];
           }
-          return originalGetMetadata(key, target, propertyKey);
-        });
+          return propertyKey === undefined
+            ? originalGetMetadata(key, target)
+            : originalGetMetadata(key, target, propertyKey);
+        },
+      );
 
       try {
         expect(() => {
@@ -371,14 +373,16 @@ describe("@ReflectInjectable", () => {
 
     it("should handle missing design:paramtypes", () => {
       const originalGetMetadata = Reflect.getMetadata;
-      const spy = vi
-        .spyOn(Reflect, "getMetadata")
-        .mockImplementation((key, target, propertyKey) => {
+      const spy = spyOn(Reflect, "getMetadata").mockImplementation(
+        (key, target, propertyKey?: string | symbol) => {
           if (key === "design:paramtypes") {
             return undefined;
           }
-          return originalGetMetadata(key, target, propertyKey);
-        });
+          return propertyKey === undefined
+            ? originalGetMetadata(key, target)
+            : originalGetMetadata(key, target, propertyKey);
+        },
+      );
 
       try {
         @ReflectInjectable()
